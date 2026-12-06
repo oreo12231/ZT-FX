@@ -4637,12 +4637,26 @@ body[data-skin="blurrr"] .ratio-card { border-radius: 7px; }
     return s;
   }
   function utf16(bytes, start, end) {
+    const limit = Math.min(end, start + 4096);
+    // After Effects tdsn names use a length-prefixed UTF-8 payload:
+    // "Utf8" + 3-byte byte length + UTF-8 text.
+    if (limit - start >= 8 &&
+        bytes[start] === 0x55 && bytes[start + 1] === 0x74 &&
+        bytes[start + 2] === 0x66 && bytes[start + 3] === 0x38) {
+      const length = (bytes[start + 5] << 16) |
+                     (bytes[start + 6] << 8) |
+                     bytes[start + 7];
+      const payloadEnd = Math.min(limit, start + 8 + length);
+      return new TextDecoder("utf-8")
+        .decode(bytes.subarray(start + 8, payloadEnd))
+        .replace(/\\0/g, "")
+        .trim();
+    }
+    // Fallback for older files that use UTF-16BE.
     let s = "";
-    for (let i = start;i + 1 < Math.min(end, start + 400); i += 2) {
+    for (let i = start;i + 1 < limit; i += 2) {
       const code = bytes[i] << 8 | bytes[i + 1];
-      if (code === 0)
-        continue;
-      if (code >= 32 && code < 65535)
+      if (code && code >= 32 && code < 65535)
         s += String.fromCharCode(code);
     }
     return s.trim();
@@ -4671,10 +4685,22 @@ body[data-skin="blurrr"] .ratio-card { border-radius: 7px; }
         noteMatch(prefix, AE_EFFECTS[prefix].id);
     }
     for (const display of tags.tdsn) {
-      const norm = display.toLowerCase().replace(/\s+/g, " ").trim();
+      const norm = display.toLowerCase().replace(/\\s+/g, " ").trim();
+
+      // Third-party effects commonly found in .ffx files. These are
+      // ZT FX approximations, not exact plugin emulations.
+      if (norm === "twixtor pro" || norm.startsWith("twixtor ")) {
+        noteMatch(display, "velocity");
+        continue;
+      }
+      if (norm === "s_blurmocurves" || norm.includes("blurmocurves")) {
+        noteMatch(display, "motionBlur");
+        continue;
+      }
+
       const id = AE_NAMES[norm];
       if (id)
-        noteMatch(AE_NAMES[norm] ? display : display, id);
+        noteMatch(display, id);
     }
     const unique = [...new Set(found.map((f) => f.raw))];
     const effectIds = [...new Set(found.map((f) => f.id))];
@@ -4688,17 +4714,28 @@ body[data-skin="blurrr"] .ratio-card { border-radius: 7px; }
     } else {
       notes.push(`Mapped ${effects.length} After Effects effect${effects.length > 1 ? "s" : ""}: ${unique.join(", ")}.`);
     }
-    notes.push("Keyframe timing and expression data inside .ffx are AE-internal binary and are not applied. Effect parameters start from sensible defaults and can be tuned here.");
+    if (tags.tdsn.some((s) => /twixtor/i.test(s))) {
+      notes.push("Twixtor Pro was recognised and mapped to ZT FX Velocity. This is an approximation; Twixtor optical-flow and time-remapping controls are proprietary and are not reproduced exactly.");
+    }
+    if (tags.tdsn.some((s) => /S_BlurMoCurves/i.test(s))) {
+      notes.push("S_BlurMoCurves was recognised and mapped to ZT FX Motion Blur. The original Sapphire controls are not reproduced exactly.");
+    }
+    notes.push("This .ffx contains an effect stack, not importable ZT FX layer keyframes. After Effects stores preset data in a proprietary binary structure, so unsupported animation and plugin parameters are not guessed.");
     if (displayNames.length)
-      notes.push(`Also seen in the preset: ${displayNames.join(", ")}.`);
+      notes.push(`Effect and parameter labels found: ${displayNames.join(", ")}.`);
     return {
       format: "After Effects preset",
       kind: "ae",
       name: baseName(unique[0] ?? "After Effects preset"),
       effects,
+      standaloneEffects: effects.map((e) => ({ id: e.id })),
       layers: [],
       notes,
-      meta: { matchNames: [...new Set(tags.tdmn)].slice(0, 40) }
+      meta: {
+        matchNames: [...new Set(tags.tdmn)].slice(0, 40),
+        displayNames,
+        chunks: { matchNames: tags.tdmn.length, displayNames: tags.tdsn.length }
+      }
     };
   }
   var ALIGHT_FX = {
