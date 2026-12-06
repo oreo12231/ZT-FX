@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>ZT FX</title>
+<style>
+:root{--bg:#08090d;--surface:#11131a;--surface2:#191c25;--surface3:#242936;--line:#2b3140;--text:#f5f7ff;--muted:#8992a5;--accent:#a78bfa;--accent2:#43d9e8;--hot:#ff477e;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button,input,select{font:inherit}button{color:inherit;border:0;cursor:pointer}
+.app{height:100dvh;max-width:600px;margin:auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.topbar{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
+.brand{font-weight:950;letter-spacing:.7px;font-size:16px}.brand i{font-style:normal;color:var(--accent)}
+.top-actions{display:flex;align-items:center;gap:7px}.iconbtn{width:36px;height:36px;border-radius:11px;background:var(--surface2);font-size:17px;display:grid;place-items:center}.export{background:var(--accent);color:#0b0b10;font-weight:900;padding:9px 13px;border-radius:10px}
+.modebar{display:flex;gap:6px;padding:9px 11px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}.modebar::-webkit-scrollbar{display:none}.mode{white-space:nowrap;padding:8px 12px;border-radius:20px;background:var(--surface2);color:var(--muted);font-size:12px;font-weight:800}.mode.active{background:var(--accent);color:#0b0b10}
+.workspace{flex:1;min-height:0;display:flex;flex-direction:column}
+.preview-area{flex:1;min-height:180px;display:flex;flex-direction:column;padding:10px 12px 8px;gap:8px;background:#090a0f}
+.preview-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.5px}
+.preview-frame{flex:1;min-height:120px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.canvas{height:100%;max-height:100%;aspect-ratio:9/16;max-width:100%;background:radial-gradient(circle at 50% 30%,#29263b,#10121a 55%,#07080b);position:relative;overflow:hidden;border:1px solid #303445;border-radius:5px;box-shadow:0 12px 32px #0008}
+.canvas video,.canvas img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.placeholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#737d91;font-size:12px;gap:7px;padding:15px}
+.placeholder b{font-size:27px;color:#a5aec1}
+.overlay-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12%;font-size:27px;font-weight:950;text-shadow:0 3px 12px #000;white-space:pre-wrap;pointer-events:none}
+.playrow{height:30px;display:flex;align-items:center;justify-content:center;gap:16px;flex:none}
+.playrow button{background:transparent;font-size:18px;color:#e8eaff;padding:3px 8px}.playrow .play{background:var(--accent);color:#101018;border-radius:50%;width:31px;height:31px;font-size:14px}
+.timecode{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:90px;text-align:center}
+.tool-drawer{flex:none;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px 9px}
+.drawer-title{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:900;letter-spacing:.7px;margin-bottom:9px}
+.toolgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.tool{background:var(--surface2);border-radius:12px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:10px;font-weight:800}
+.tool .glyph{font-size:20px;color:var(--text);line-height:1}
+.tool.selected{background:color-mix(in srgb,var(--accent) 22%,var(--surface2));outline:1px solid var(--accent);color:var(--text)}
+.timeline{flex:none;background:var(--surface);border-top:1px solid var(--line);padding:9px 10px 8px}
+.timeline-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.timeline-top strong{font-size:11px;letter-spacing:.8px}.timeline-actions{display:flex;gap:5px}.mini{background:var(--surface2);border-radius:7px;padding:6px 9px;font-size:11px;color:var(--muted);font-weight:800}
+.ruler{display:flex;justify-content:space-between;margin:0 0 5px 75px;color:#737d91;font-size:9px}
+.trackrow{display:flex;gap:7px;align-items:center;height:32px;margin:4px 0}
+.trackname{width:68px;flex:none;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tracklane{height:27px;position:relative;flex:1;background:#0b0d13;border:1px solid #252b38;border-radius:6px;overflow:hidden}
+.clip{position:absolute;inset:3px auto 3px 0;width:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.88}
+.keydiamond{position:absolute;top:8px;width:9px;height:9px;background:#fff;transform:rotate(45deg);border:1px solid var(--hot)}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--hot);z-index:2;pointer-events:none}
+.bottomnav{height:60px;flex:none;padding:5px 10px calc(5px + var(--safe));display:flex;justify-content:space-around;align-items:center;background:var(--surface);border-top:1px solid var(--line);z-index:6}
+.navitem{background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:800;min-width:50px}.navitem .glyph{font-size:19px}.navitem.active{color:var(--accent)}
+.scrub{width:100%;height:16px;accent-color:var(--accent);margin:0}
+.panel{position:absolute;z-index:8;left:0;right:0;bottom:60px;max-height:52%;overflow:auto;background:var(--surface);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 15px 20px;box-shadow:0 -14px 35px #0009;transform:translateY(110%);transition:transform .22s ease}
+.panel.open{transform:translateY(0)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;font-weight:900}
+.close{background:var(--surface2);border-radius:8px;padding:7px 10px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.control{display:grid;gap:6px;min-width:0}.control.full{grid-column:1/-1}.control label{font-size:10px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.control input[type=range]{width:100%;accent-color:var(--accent)}.control input[type=text],.control select{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px}
+.value{float:right;color:var(--accent2);font-variant-numeric:tabular-nums}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.action{background:var(--surface2);padding:10px 12px;border-radius:9px;font-weight:800;font-size:12px}.action.primary{background:var(--accent);color:#08090d}
+.toast{position:absolute;z-index:20;bottom:75px;left:50%;transform:translate(-50%,15px);background:#292d3a;padding:10px 14px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+body[data-mode=capcut]{--accent:#00e6d2;--accent2:#fe2c55}
+body[data-mode=alight]{--accent:#00d98b;--accent2:#00b8d9}
+body[data-mode=blurrr]{--accent:#bd69ff;--accent2:#39b9ff}
+body[data-mode=ae]{--accent:#a78bfa;--accent2:#43d9e8}
+body[data-mode=capcut] .canvas{border-radius:10px}
+body[data-mode=blurrr] .canvas{box-shadow:0 0 25px #873dff44}
+@media(min-width:700px){body{background:#05060a}.app{border-left:1px solid #202432;border-right:1px solid #202432}.preview-area{max-height:43vh}.panel{bottom:60px}}
+</style>
+</head>
+<body data-mode="ae">
+<div class="app">
+<header class="topbar">
+  <div class="brand"><i>ZT</i> FX <span style="font-size:9px;color:var(--muted);letter-spacing:1px">MOBILE</span></div>
+  <div class="top-actions">
+    <button class="iconbtn" id="undo" aria-label="Undo">↶</button>
+    <button class="iconbtn" id="redo" aria-label="Redo">↷</button>
+    <button class="export" id="export">Export</button>
+  </div>
+</header>
+<nav class="modebar" aria-label="Workspace">
+  <span class="mode active" style="pointer-events:none">ZT FX WORKSPACE</span>
+  <span class="mode" style="pointer-events:none;background:transparent;color:var(--muted)">MOBILE COMPOSITOR</span>
+</nav>
+<main class="workspace">
+  <section class="preview-area">
+    <div class="preview-head"><span id="modeTitle">ZT FX COMPOSITION</span><span id="ratioText">9:16 · 30 FPS</span></div>
+    <div class="preview-frame"><div class="canvas" id="canvas">
+      <video id="video" playsinline></video><img id="still" hidden alt="">
+      <div class="placeholder" id="placeholder"><b>＋</b><span>Empty composition<br>Add media, text or a layer to begin</span></div>
+      <div class="overlay-text" id="overlay"></div>
+    </div></div>
+    <div class="playrow">
+      <button id="first">|◀</button><button class="play" id="play">▶</button><button id="last">▶|</button>
+      <span class="timecode" id="time">00:00.00 / 00:10.00</span>
+    </div>
+  </section>
+  <section class="tool-drawer">
+    <div class="drawer-title"><span id="drawerTitle">EDITING TOOLS</span><span>ZT FX TOOLS</span></div>
+    <div class="toolgrid" id="toolgrid">
+      <button class="tool" data-tool="media"><span class="glyph">▧</span>Media</button>
+      <button class="tool" data-tool="text"><span class="glyph">T</span>Text</button>
+      <button class="tool" data-tool="transform"><span class="glyph">⤢</span>Transform</button>
+      <button class="tool" data-tool="effects"><span class="glyph">✧</span>Effects</button>
+      <button class="tool" data-tool="keyframes"><span class="glyph">◇</span>Keyframes</button>
+    </div>
+  </section>
+  <section class="timeline">
+    <div class="timeline-top"><strong>TIMELINE / LAYERS</strong><div class="timeline-actions"><button class="mini" id="addLayer">＋ Layer</button><button class="mini" id="zoom">Zoom 1×</button></div></div>
+    <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline position">
+    <div class="ruler"><span>0s</span><span>25%</span><span>50%</span><span>75%</span><span>END</span></div>
+    <div id="tracks"></div>
+  </section>
+</main>
+<nav class="bottomnav">
+  <button class="navitem active" data-nav="edit"><span class="glyph">✎</span>Edit</button>
+  <button class="navitem" data-nav="layers"><span class="glyph">▤</span>Layers</button>
+  <button class="navitem" data-nav="effects"><span class="glyph">✧</span>Effects</button>
+  <button class="navitem" data-nav="audio"><span class="glyph">♫</span>Audio</button>
+  <button class="navitem" data-nav="project"><span class="glyph">⚙</span>Project</button>
+</nav>
+<section class="panel" id="panel">
+  <div class="panel-head"><span id="panelTitle">TRANSFORM</span><button class="close" id="closePanel">Done ✕</button></div>
+  <div id="panelContent"></div>
+</section>
+<div class="toast" id="toast"></div>
+<input id="file" type="file" accept="video/*,image/*" hidden>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let mode='ae',mediaUrl='',mediaType='',duration=10,time=0,playing=false,raf=0,last=0,zoom=1,blur=0;
+let layers=[],selected=null,history=[],future=[];
+const store='ztfx_mobile_project_v2';
+function makeLayer(name,type){return{id:'l'+Math.random().toString(36).slice(2,8),name,type,text:type==='text'?'Your edit starts here':'',color:'#ffffff',transform:{x:0,y:0,scale:100,rotation:0,opacity:100},keyframes:[]}}
+function active(){return layers.find(l=>l.id===selected)}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function snapshot(){history.push(JSON.stringify({layers,selected}));if(history.length>35)history.shift();future=[]}
+function save(){try{localStorage.setItem(store,JSON.stringify({mode,layers,selected,blur,duration,ratio:$('ratioText').textContent}))}catch(e){}}
+function restore(){try{let p=JSON.parse(localStorage.getItem(store));if(!p)return;mode=p.mode||'ae';layers=Array.isArray(p.layers)?p.layers:[];selected=p.selected||layers[0]?.id||null;blur=p.blur||0;setMode(mode);renderLayers();renderPreview()}catch(e){}}
+function setMode(m){mode=m;document.body.dataset.mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));const names={ae:'ZT FX COMPOSITION',capcut:'ZT FX QUICK EDIT',alight:'ZT FX ANIMATION',blurrr:'ZT FX MOTION STUDIO'};$('modeTitle').textContent=names[m];$('drawerTitle').textContent=m==='capcut'?'QUICK EDIT TOOLS':m==='alight'?'ANIMATION TOOLS':m==='blurrr'?'VELOCITY & FX TOOLS':'EDITING TOOLS';renderToolNames();save()}
+function renderToolNames(){let names={ae:[['media','▧','Import'],['text','T','Text'],['transform','⤢','Transform'],['effects','✧','Effects'],['keyframes','◇','Keyframes']],capcut:[['media','▧','Add'],['text','T','Text'],['transform','✥','Adjust'],['effects','✧','Filters'],['keyframes','◷','Animation']],alight:[['media','▧','Image'],['text','T','Text'],['transform','⤢','Move'],['effects','◈','Effects'],['keyframes','◇','Keyframe']],blurrr:[['media','▧','Import'],['text','T','Text'],['transform','↗','Velocity'],['effects','✧','FX'],['keyframes','◇','Graph']]};$('toolgrid').innerHTML=names[mode].map(([tool,glyph,label])=>`<button class="tool" data-tool="${tool}"><span class="glyph">${glyph}</span>${label}</button>`).join('')}
+function renderLayers(){let root=$('tracks');root.innerHTML='';if(!layers.length){let empty=document.createElement('div');empty.style.cssText='padding:8px 0 3px 75px;color:var(--muted);font-size:10px';empty.textContent='No layers yet — tap ＋ Layer or choose a tool above';root.append(empty)}layers.forEach(l=>{let row=document.createElement('div');row.className='trackrow';let n=document.createElement('button');n.className='trackname';n.textContent=l.name;n.onclick=()=>{selected=l.id;openPanel('layers')};let lane=document.createElement('div');lane.className='tracklane';let clip=document.createElement('div');clip.className='clip';clip.style.background=l.type==='text'?'linear-gradient(90deg,#a78bfa,#43d9e8)':'linear-gradient(90deg,#43d9e8,#00d98b)';lane.appendChild(clip);l.keyframes.forEach(k=>{let d=document.createElement('i');d.className='keydiamond';d.style.left=(k.time/Math.max(duration,.01)*100)+'%';lane.appendChild(d)});let ph=document.createElement('i');ph.className='playhead';ph.style.left=(time/Math.max(duration,.01)*100)+'%';lane.appendChild(ph);row.append(n,lane);root.append(row)})}
+function interp(k){return k==='Ease In'?'easeIn':k==='Ease Out'?'easeOut':k==='Smooth'?'smooth':'linear'}
+function ease(t,e){return e==='easeIn'?t*t:e==='easeOut'?1-(1-t)*(1-t):e==='smooth'?t*t*(3-2*t):t}
+function at(l,t){let k=l.keyframes;if(!k.length)return l.transform;if(t<=k[0].time)return k[0].v;if(t>=k[k.length-1].time)return k[k.length-1].v;let a=k[0],b=k[1];for(let i=0;i<k.length-1;i++)if(t>=k[i].time&&t<=k[i+1].time){a=k[i];b=k[i+1];break}let p=ease((t-a.time)/(b.time-a.time),a.easing),o={};Object.keys(a.v).forEach(x=>o[x]=a.v[x]+(b.v[x]-a.v[x])*p);return o}
+function renderPreview(){let l=layers.find(x=>x.type==='text');let m=layers.find(x=>x.type==='media');if(l){let t=at(l,time);$('overlay').textContent=l.text;$('overlay').style.color=l.color;$('overlay').style.opacity=t.opacity/100;$('overlay').style.transform=`translate(${t.x}px,${t.y}px) rotate(${t.rotation}deg) scale(${t.scale/100})`;$('overlay').style.filter=`blur(${playing?blur:0}px)`}else $('overlay').textContent='';if(m){let t=at(m,time);$('video').style.transform=`translate(${t.x}px,${t.y}px) rotate(${t.rotation}deg) scale(${t.scale/100})`;$('video').style.filter=`blur(${playing?blur:0}px)`;$('video').style.opacity=t.opacity/100}}
+function updateTime(){ $('time').textContent=fmt(time)+' / '+fmt(duration);$('scrub').value=time/Math.max(duration,.01)*1000;renderLayers()}
+function fmt(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0')}
+function seek(t){time=Math.max(0,Math.min(duration,t));if(mediaType==='video'&&Math.abs($('video').currentTime-time)>.2)$('video').currentTime=time;renderPreview();updateTime()}
+function tick(now){if(!playing)return;time+=(now-last)/1000;last=now;if(time>=duration){time=duration;pause()}renderPreview();updateTime();raf=requestAnimationFrame(tick)}
+function play(){if(!mediaType){toast('Import a video or image first');return}if(time>=duration)seek(0);playing=true;$('play').textContent='Ⅱ';if(mediaType==='video')$('video').play().catch(()=>{});last=performance.now();raf=requestAnimationFrame(tick)}
+function pause(){playing=false;cancelAnimationFrame(raf);$('video').pause();$('play').textContent='▶';renderPreview()}
+function openPanel(kind){const p=$('panel');p.classList.add('open');$('panelTitle').textContent=kind.toUpperCase();let l=active();let html='';
+if(kind==='media')html=`<div class="actionrow"><button class="action primary" id="pickMedia">＋ Import video / image</button></div><p style="color:var(--muted);font-size:11px">Choose media from your phone. Supported formats depend on your browser.</p>`;
+if(kind==='text')html=`<div class="controls"><div class="control full"><label>Text content</label><input id="txt" type="text" value="${esc(l?.text||'')}" placeholder="Type your text"></div><div class="control"><label>Text colour</label><input id="txtColor" type="color" value="${l?.color||'#ffffff'}"></div><div class="control"><label>Font size</label><input id="fontSize" type="range" min="12" max="72" value="27"></div></div><div class="actionrow"><button class="action primary" id="newText">＋ New text layer</button></div>`;
+if(kind==='transform')html=transformControls(l);
+if(kind==='effects')html=`<div class="controls"><div class="control full"><label>Motion blur <span class="value" id="blurVal">${blur}px</span></label><input id="blurRange" type="range" min="0" max="20" value="${blur}"></div><div class="control"><label>Composition</label><select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option></select></div><div class="control"><label>Frame rate</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div></div><div class="actionrow"><button class="action" id="resetFx">Reset effects</button></div>`;
+if(kind==='keyframes')html=`<div class="controls"><div class="control full"><label>Easing preset</label><select id="easing"><option>Linear</option><option>Ease In</option><option>Ease Out</option><option selected>Smooth</option></select></div></div><div class="actionrow"><button class="action primary" id="keyNow">◇ Add keyframe at ${fmt(time)}</button><button class="action" id="clearKeys">Clear keyframes</button></div>`;
+if(kind==='layers')html=`<div class="actionrow"><button class="action primary" id="newLayer">＋ Add text layer</button><button class="action" id="duplicate">Duplicate selected</button><button class="action" id="delete">Delete selected</button></div><div style="display:grid;gap:7px;margin-top:12px">${layers.map(x=>`<button class="action" data-select="${x.id}" style="text-align:left;outline:${x.id===selected?'1px solid var(--accent)':'none'}">${x.type==='text'?'T':'▧'} &nbsp;${esc(x.name)}</button>`).join('')}</div>`;
+if(kind==='audio')html=`<p style="color:var(--muted);font-size:12px">Audio lane controls are planned for the next build. You can import video with its own audio track, but separate audio mixing is not implemented yet.</p>`;
+if(kind==='project')html=`<div class="controls"><div class="control full"><label>Project title</label><input type="text" id="projectName" value="My ZT FX Edit"></div><div class="control"><label>Aspect ratio</label><select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option></select></div><div class="control"><label>FPS</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div></div><div class="actionrow"><button class="action primary" id="saveProject">Save project</button><button class="action" id="newProject">New project</button></div><p style="color:var(--muted);font-size:11px">Project settings and keyframes are saved in this browser. Media files may need to be imported again after reopening.</p>`;
+$('panelContent').innerHTML=html;wirePanel(kind)}
+function transformControls(l){if(!l)return'<p>No layer selected.</p>';let t=l.transform;return `<div class="controls">${[['x','Position X',-400,400],['y','Position Y',-800,800],['scale','Scale',10,300],['rotation','Rotation',-180,180],['opacity','Opacity',0,100]].map(([k,n,min,max])=>`<div class="control ${k==='x'||k==='y'?'':'full'}"><label>${n}<span class="value" id="v_${k}">${t[k]}${k==='scale'||k==='opacity'?'%':k==='rotation'?'°':''}</span></label><input data-transform="${k}" type="range" min="${min}" max="${max}" value="${t[k]}"></div>`).join('')}</div><div class="actionrow"><button class="action primary" id="keyTransform">◇ Set keyframe</button></div>`}
+function wirePanel(kind){let l=active();$('pickMedia')?.addEventListener('click',()=>$('file').click());$('txt')?.addEventListener('input',e=>{if(l){snapshot();l.text=e.target.value;renderPreview();save()}});$('txtColor')?.addEventListener('input',e=>{if(l){l.color=e.target.value;renderPreview();save()}});$('fontSize')?.addEventListener('input',e=>$('overlay').style.fontSize=e.target.value+'px');$('newText')?.addEventListener('click',()=>{snapshot();let n=makeLayer('Text '+(layers.filter(x=>x.type==='text').length+1),'text');layers.unshift(n);selected=n.id;renderLayers();openPanel('text')});
+document.querySelectorAll('[data-transform]').forEach(inp=>inp.oninput=()=>{if(!l)return;l.transform[inp.dataset.transform]=Number(inp.value);let key=inp.dataset.transform;let out=$('v_'+key);if(out)out.textContent=inp.value+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'');renderPreview();save()});
+$('keyTransform')?.addEventListener('click',addKey);$('keyNow')?.addEventListener('click',addKey);$('clearKeys')?.addEventListener('click',()=>{if(l){snapshot();l.keyframes=[];renderLayers();save();toast('Keyframes cleared')}});
+$('blurRange')?.addEventListener('input',e=>{blur=+e.target.value;$('blurVal').textContent=blur+'px';renderPreview();save()});$('resetFx')?.addEventListener('click',()=>{blur=0;renderPreview();openPanel('effects');save()});
+$('newLayer')?.addEventListener('click',()=>{snapshot();let n=makeLayer('Text '+(layers.filter(x=>x.type==='text').length+1),'text');layers.unshift(n);selected=n.id;renderLayers();renderPreview();openPanel('text');save()});
+$('duplicate')?.addEventListener('click',()=>{if(!l)return;snapshot();let c=JSON.parse(JSON.stringify(l));c.id='l'+Math.random().toString(36).slice(2,8);c.name+=' copy';layers.unshift(c);selected=c.id;renderLayers();openPanel('layers')});
+$('delete')?.addEventListener('click',()=>{if(!l)return;snapshot();layers=layers.filter(x=>x.id!==l.id);selected=layers[0]?.id||null;renderLayers();openPanel('layers');save()});
+document.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{selected=b.dataset.select;renderPreview();openPanel('layers')});
+$('saveProject')?.addEventListener('click',()=>{save();toast('Project saved')});$('newProject')?.addEventListener('click',()=>{if(confirm('Start a new project?')){pause();layers=[];selected=null;time=0;renderLayers();renderPreview();save();openPanel('project')}});
+}
+function addKey(){let l=active();if(!l)return;snapshot();let easing=$('easing')?.value||'Smooth';let k={time,v:{...l.transform},easing:interp(easing)};let i=l.keyframes.findIndex(x=>Math.abs(x.time-time)<.04);if(i>=0)l.keyframes[i]=k;else l.keyframes.push(k);l.keyframes.sort((a,b)=>a.time-b.time);renderLayers();save();toast('Keyframe added')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('toolgrid').addEventListener('click',e=>{let b=e.target.closest('[data-tool]');if(!b)return;let k=b.dataset.tool;if(k==='media')openPanel('media');else if(k==='text'){snapshot();let n=makeLayer('Text '+(layers.filter(x=>x.type==='text').length+1),'text');layers.unshift(n);selected=n.id;renderLayers();renderPreview();openPanel('text');save()}else openPanel(k)});
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x===b));openPanel(b.dataset.nav==='edit'?'transform':b.dataset.nav)});
+$('closePanel').onclick=()=>$('panel').classList.remove('open');
+$('file').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);mediaType=f.type.startsWith('video/')?'video':'image';$('placeholder').hidden=true;if(mediaType==='video'){$('still').hidden=true;$('video').hidden=false;$('video').src=mediaUrl;$('video').onloadedmetadata=()=>{duration=$('video').duration||10;seek(0);toast('Video imported')}}else{$('video').pause();$('video').hidden=true;$('still').hidden=false;$('still').src=mediaUrl;duration=10;seek(0);toast('Image imported')}let m=layers.find(x=>x.type==='media');if(!m){m=makeLayer(f.name,'media');layers.push(m)}else m.name=f.name;selected=m.id;renderLayers();renderPreview();save();$('panel').classList.remove('open');e.target.value=''};
+$('play').onclick=()=>playing?pause():play();$('first').onclick=()=>seek(0);$('last').onclick=()=>seek(duration);$('scrub').oninput=e=>seek(+e.target.value/1000*duration);
+$('addLayer').onclick=()=>openPanel('layers');$('zoom').onclick=()=>{zoom=zoom===1?1.5:zoom===1.5?2:1;$('zoom').textContent='Zoom '+zoom+'×';$('tracks').style.transform=`scaleX(${zoom})`;toast('Timeline zoom '+zoom+'×')};
+$('undo').onclick=()=>{if(!history.length)return;future.push(JSON.stringify({layers,selected}));let p=JSON.parse(history.pop());layers=p.layers;selected=p.selected;renderLayers();renderPreview();save();toast('Undo')};
+$('redo').onclick=()=>{if(!future.length)return;history.push(JSON.stringify({layers,selected}));let p=JSON.parse(future.pop());layers=p.layers;selected=p.selected;renderLayers();renderPreview();save();toast('Redo')};
+$('export').onclick=()=>{if(!mediaType){toast('Import media first');return}if(mediaType==='video'&&$('video').captureStream){try{const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const ctx=canvas.getContext('2d');const stream=canvas.captureStream(30);const rec=new MediaRecorder(stream);let chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let a=document.createElement('a');let u=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.href=u;a.download='ztfx-export.webm';a.click();URL.revokeObjectURL(u)};toast('Basic export preview is not fully implemented yet')}catch(e){toast('Export unavailable in this browser')}}else toast('Image export will be added in the next update')};
+$('ratioText').textContent='9:16 · 30 FPS';restore();renderLayers();renderPreview();$('placeholder').hidden=!!mediaType;updateTime();
+})();
+</script>
+</body></html>

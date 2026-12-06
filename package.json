@@ -1,0 +1,11 @@
+{
+  "name": "ztfx-studio",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun server.ts",
+    "start": "bun server.ts",
+    "single": "bun run build-single.ts"
+  }
+}

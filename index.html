@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12100e">
+<title>ZT FX — motion studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/styles/base.css">
+<link rel="stylesheet" href="src/styles/editor.css">
+<link rel="stylesheet" href="src/styles/skins.css">
+</head>
+<body data-skin="studio">
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ HOME ============ -->
+<section class="screen home" id="home" aria-label="Welcome">
+  <header class="home-top">
+    <a class="logo" href="#" aria-label="ZT FX home"><span class="logo-mark">ZT</span><span class="logo-word">FX</span></a>
+    <div class="home-top-actions">
+      <button class="ghost-btn" id="homeSkins">Interfaces</button>
+      <button class="solid-btn" id="homeNew">Open studio <span aria-hidden="true">→</span></button>
+    </div>
+  </header>
+
+  <div class="home-hero">
+    <div class="hero-copy">
+      <p class="hero-kicker">A pocket compositor with real effects</p>
+      <h1>Make motion<br><em>you can feel.</em></h1>
+      <p class="hero-sub">Layer text and footage, bend it with blur, shake, bloom and velocity, then export. Four familiar workspaces — After Effects, Alight Motion, CapCut, Blurrr — plus one of our own. Swap them any time; your edit stays put.</p>
+      <div class="hero-cta">
+        <button class="solid-btn big" id="homeStart">Start an edit</button>
+        <button class="ghost-btn big" id="homeDemo">Watch the demo</button>
+      </div>
+      <dl class="hero-stats">
+        <div><dt id="statEffects">24</dt><dd>effects</dd></div>
+        <div><dt>14</dt><dd>ratios</dd></div>
+        <div><dt>5</dt><dd>interfaces</dd></div>
+        <div><dt>2</dt><dd>export formats</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-stage">
+      <div class="stage-cards" id="stageCards">
+        <canvas id="demoCanvas" width="540" height="960" aria-label="Animated effect preview"></canvas>
+        <div class="stage-badge" id="demoBadge">Blurrr · velocity</div>
+      </div>
+      <div class="ratio-rail" id="homeRatios" aria-label="Aspect ratio samples"></div>
+      <p class="stage-note">Every ratio is a live composition. Pick one to start.</p>
+    </div>
+  </div>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Borrow the look, not the app.</h2>
+      <p>Effect packs modeled on the motion tools you already know. They run inside this editor as presets, so you keep working in one place.</p>
+    </div>
+    <div class="pack-row" id="homePacks"></div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Your presets, in one place.</h2>
+      <p>Bring animation presets you already own. Import After Effects .ffx, Alight Motion project XML, Blurrr presets or links, and keep them in the same project.</p>
+    </div>
+    <div class="preset-home">
+      <div class="preset-home-card"><b>.ffx</b><span>After Effects animation presets</span></div>
+      <div class="preset-home-card"><b>.xml</b><span>Alight Motion projects</span></div>
+      <div class="preset-home-card"><b>.json</b><span>Blurrr presets and links</span></div>
+      <button class="solid-btn" id="homePresetOpen">Import a preset <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Five workspaces. One project.</h2>
+      <p>Take a seat at whichever interface feels like home. Skin switching restyles the chrome only — never your layers.</p>
+    </div>
+    <div class="skin-row" id="homeSkinsRow"></div>
+  </section>
+
+  <footer class="home-foot">
+    <span>ZT FX Studio</span>
+    <span>Built for phones, tunable for desktops.</span>
+    <a href="/classic">Classic version</a>
+  </footer>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section class="screen editor" id="editor" hidden aria-label="Editor">
+  <header class="topbar">
+    <button class="icon-btn" id="backHome" aria-label="Back to home">←</button>
+    <button class="project-title" id="projectTitleBtn" title="Rename project">
+      <strong id="projectTitle">Untitled motion</strong>
+      <span id="saveState">Saved in this browser</span>
+    </button>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="undoBtn" aria-label="Undo" title="Undo">↶</button>
+      <button class="icon-btn" id="redoBtn" aria-label="Redo" title="Redo">↷</button>
+      <button class="ghost-btn compact" id="skinBtn" title="Swap interface">Interface</button>
+      <button class="export-btn" id="exportBtn">Export</button>
+    </div>
+  </header>
+
+  <div class="editor-body">
+    <main class="stage-col">
+      <div class="stage-bar">
+        <span id="stageLabel">9:16 · 1080 × 1920 · 30 fps</span>
+        <div class="stage-bar-actions">
+          <button class="chip" id="safeBtn" aria-pressed="false">Guides</button>
+          <button class="chip" id="stageZoomBtn">Fit</button>
+        </div>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <canvas id="view" aria-label="Composition preview"></canvas>
+          <div class="safe-guides" id="safeGuides" hidden>
+            <div class="safe-title">Title safe</div><div class="safe-action">Action safe</div>
+            <span class="safe-center-x"></span><span class="safe-center-y"></span>
+          </div>
+          <div class="empty-state" id="emptyState">
+            <span class="empty-glyph">▧</span>
+            <strong>Your composition is empty</strong>
+            <span>Import footage or add a title to start.</span>
+            <div class="empty-actions">
+              <button class="solid-btn small" data-add="media">Import media</button>
+              <button class="ghost-btn small" data-add="text">Add a title</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="icon-btn" id="toStart" aria-label="Go to start">⇤</button>
+        <button class="play-btn" id="playBtn" aria-label="Play">▶</button>
+        <button class="icon-btn" id="toEnd" aria-label="Go to end">⇥</button>
+        <span class="timecode" id="timecode">00:00.00 / 00:10.00</span>
+        <label class="loop-toggle"><input type="checkbox" id="loopCheck" checked><span>Loop</span></label>
+      </div>
+    </main>
+
+    <aside class="inspector" id="inspector">
+      <div class="inspector-head">
+        <div class="inspector-tabs" role="tablist">
+          <button class="itab active" data-tab="layer" role="tab">Layer</button>
+          <button class="itab" data-tab="fx" role="tab">Effects</button>
+          <button class="itab" data-tab="ratio" role="tab">Format</button>
+          <button class="itab" data-tab="anim" role="tab">Motion</button>
+          <button class="itab" data-tab="project" role="tab">Project</button>
+        </div>
+        <button class="close-sheet" id="closeSheet" aria-label="Close panel">✕</button>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </aside>
+  </div>
+
+  <nav class="toolbar" aria-label="Editor tools">
+    <button class="tool" data-add="media"><span class="tool-glyph">▧</span>Media</button>
+    <button class="tool" data-add="text"><span class="tool-glyph">T</span>Text</button>
+    <button class="tool" data-add="shape"><span class="tool-glyph">◼</span>Shape</button>
+    <button class="tool" data-tab="fx"><span class="tool-glyph">✧</span>Effects</button>
+    <button class="tool" data-preset-open="1"><span class="tool-glyph">⇩</span>Presets</button>
+    <button class="tool" data-tab="ratio"><span class="tool-glyph">⛶</span>Ratio</button>
+    <button class="tool" data-tab="anim"><span class="tool-glyph">◇</span>Motion</button>
+  </nav>
+
+  <section class="timeline" id="timeline">
+    <div class="timeline-head">
+      <div class="tl-left">
+        <strong>Timeline</strong>
+        <span class="tl-readout" id="tlReadout">0 layers</span>
+      </div>
+      <div class="tl-actions">
+        <button class="mini-btn" id="addLayerBtn">＋ Layer</button>
+        <button class="mini-btn" id="dupLayerBtn" title="Duplicate layer">⧉</button>
+        <button class="mini-btn" id="delLayerBtn" title="Delete layer">⌫</button>
+        <button class="mini-btn" id="zoomBtn">Zoom 1×</button>
+      </div>
+    </div>
+    <div class="tl-scroll" id="tlScroll">
+      <div class="tl-ruler" id="tlRuler"></div>
+      <div class="tl-tracks" id="tlTracks"></div>
+      <div class="tl-playhead" id="tlPlayhead"><i></i></div>
+    </div>
+  </section>
+</section>
+
+<!-- ============ SHEETS ============ -->
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="ratioSheet" hidden aria-label="Aspect ratio">
+  <header class="sheet-head"><h3>Aspect ratio</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <div class="ratio-grid" id="ratioGrid"></div>
+    <div class="custom-ratio">
+      <h4>Custom ratio</h4>
+      <div class="custom-ratio-row">
+        <label>Width<input type="number" id="ratioW" min="1" max="9999" value="4" inputmode="numeric"></label>
+        <span class="ratio-colon">:</span>
+        <label>Height<input type="number" id="ratioH" min="1" max="9999" value="5" inputmode="numeric"></label>
+        <button class="icon-btn flip" id="ratioSwap" title="Swap width and height" aria-label="Swap">⇄</button>
+        <button class="solid-btn small" id="ratioApply">Use ratio</button>
+      </div>
+      <div class="custom-ratio-presets" id="ratioRecent"></div>
+      <p class="hint">Resolution is set from the long edge below. Portrait, square and ultrawide are all fine.</p>
+    </div>
+    <div class="res-row">
+      <h4>Long edge</h4>
+      <div class="segmented" id="resSeg">
+        <button data-res="720">720p</button><button data-res="1080" class="active">1080p</button><button data-res="1440">1440p</button><button data-res="2160">4K</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="skinSheet" hidden aria-label="Interface">
+  <header class="sheet-head"><h3>Interface</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <p class="hint">Chrome only. Layers, keys and effects are shared across every skin.</p>
+    <div class="skin-grid" id="skinGrid"></div>
+  </div>
+</section>
+
+<section class="sheet" id="exportSheet" hidden aria-label="Export">
+  <header class="sheet-head"><h3>Export</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <div class="export-format" id="exportFormat">
+      <button class="format-card active" data-format="video">
+        <strong>Video</strong><span>WebM · plays anywhere modern</span>
+      </button>
+      <button class="format-card" data-format="png">
+        <strong>Still frame</strong><span>PNG at full composition size</span>
+      </button>
+      <button class="format-card" data-format="project">
+        <strong>Project file</strong><span>.ztfx with media embedded</span>
+      </button>
+    </div>
+    <div class="export-meta">
+      <div><span>Composition</span><strong id="exportDims">1080 × 1920</strong></div>
+      <div><span>Duration</span><strong id="exportDur">0:10</strong></div>
+      <div><span>Frame rate</span><strong id="exportFps">30 fps</strong></div>
+    </div>
+    <label class="check-row"><input type="checkbox" id="exportFast" checked><span>Faster draft (captures live, real time)</span></label>
+    <div class="export-progress" id="exportProgress" hidden>
+      <div class="bar"><i id="exportBar"></i></div>
+      <span id="exportStatus">Preparing…</span>
+    </div>
+    <p class="hint" id="exportHint">Video export records the composition in real time. Keep this tab in front until it finishes.</p>
+    <div class="sheet-actions">
+      <button class="ghost-btn" data-close>Cancel</button>
+      <button class="solid-btn" id="exportGo">Export</button>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="mediaSheet" hidden aria-label="Import media">
+  <header class="sheet-head"><h3>Add media</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <button class="drop-zone" id="dropZone">
+      <strong>Choose video or image</strong>
+      <span>MP4, WebM, MOV (browser-supported), JPG, PNG, WebP, GIF</span>
+    </button>
+    <input id="fileInput" type="file" accept="video/*,image/*" hidden>
+    <div class="media-note" id="mediaLibrary">
+      <h4>Media in this project</h4>
+      <div id="mediaList" class="media-list"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="skinConfirm" hidden aria-label="Switch interface">
+  <header class="sheet-head"><h3>Switch workspace?</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <p>This changes the panels and toolbar layout, not your edit. You can switch back any time.</p>
+    <div class="sheet-actions">
+      <button class="ghost-btn" data-close>Stay here</button>
+      <button class="solid-btn" id="skinConfirmGo">Switch</button>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="audioSheet" hidden aria-label="Music and beats">
+  <header class="sheet-head"><h3>Music & beats</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <button class="drop-zone" id="audioDrop">
+      <strong>Load a track</strong>
+      <span>MP3, WAV, M4A, OGG — analysed on this device, nothing is uploaded</span>
+    </button>
+    <input id="audioFile" type="file" accept="audio/*" hidden>
+    <div class="audio-result" id="audioResult" hidden></div>
+    <details class="audio-advanced" id="audioAdvanced">
+      <summary>Detection settings</summary>
+      <div class="field"><label>Bass cutoff <b><span id="audioCutoffVal">150</span> Hz</b></label><input type="range" id="audioCutoff" min="60" max="300" step="10" value="150"></div>
+      <div class="field"><label>Sensitivity <b><span id="audioSensVal">1.10</span></b></label><input type="range" id="audioSens" min="0.4" max="2.5" step="0.05" value="1.1"></div>
+      <button class="ghost-btn small" id="audioReanalyse">Analyse again</button>
+    </details>
+    <div class="btn-row">
+      <button class="ghost-btn small" id="audioBeatMarkers">Show beat markers</button>
+      <button class="ghost-btn small" id="audioClearBeats">Clear markers</button>
+    </div>
+    <p class="hint">Beat markers appear on the timeline and keyframes can snap to them. Detection finds bass hits; it may pick up kicks only on some tracks.</p>
+  </div>
+</section>
+
+<section class="sheet" id="captionSheet" hidden aria-label="Auto captions">
+  <header class="sheet-head"><h3>Auto captions</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <div class="caption-tabs">
+      <button class="cap-tab active" data-cap-tab="dictate">Dictate</button>
+      <button class="cap-tab" data-cap-tab="type">Type or paste</button>
+    </div>
+    <div class="cap-pane" data-cap-pane="dictate">
+      <p class="hint">Live dictation uses your browser's speech engine and needs microphone permission. Record your voice reading the video, then captions are timed to the recording.</p>
+      <div class="dictate-row">
+        <button class="solid-btn small" id="capRecord">Start dictating</button>
+        <button class="ghost-btn small" id="capStop" hidden>Stop</button>
+      </div>
+      <div class="dictate-live" id="capLive" hidden><span class="dot"></span><span id="capLiveText"></span></div>
+    </div>
+    <div class="cap-pane" data-cap-pane="type" hidden>
+      <div class="field"><label>Transcript</label><textarea id="capText" rows="6" placeholder="Paste your script, one sentence per line works best."></textarea></div>
+      <div class="row">
+        <div class="field"><label>From <b><span id="capStartVal">0.00</span>s</b></label><input type="range" id="capStart" min="0" max="30" step="0.1" value="0"></div>
+        <div class="field"><label>To <b><span id="capEndVal">10.00</span>s</b></label><input type="range" id="capEnd" min="0.5" max="120" step="0.5" value="10"></div>
+      </div>
+    </div>
+    <div class="caption-style">
+      <h4>Caption style</h4>
+      <div class="row">
+        <div class="field"><label>Size <b><span id="capSizeVal">58</span></b></label><input type="range" id="capSize" min="24" max="120" value="58"></div>
+        <div class="field"><label>Vertical <b><span id="capYVal">620</span></b></label><input type="range" id="capY" min="-900" max="900" value="620"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Colour</label><input type="color" id="capColor" value="#ffffff"></div>
+        <div class="field inline"><span>Bold + caps</span><input type="checkbox" id="capUpper" checked></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="ghost-btn small" data-close>Cancel</button>
+      <button class="solid-btn small" id="capBuild">Build captions</button>
+    </div>
+    <p class="hint">Each line becomes its own text layer, timed to the span above. You can edit any caption afterwards.</p>
+  </div>
+</section>
+
+<section class="sheet" id="presetSheet" hidden aria-label="Import presets">
+  <header class="sheet-head"><h3>Import a preset</h3><button class="close-sheet" data-close>✕</button></header>
+  <div class="sheet-body">
+    <div class="preset-formats">
+      <span><b>AE</b> .ffx</span>
+      <span><b>Alight</b> .xml</span>
+      <span><b>Blurrr</b> .json · link</span>
+      <span><b>ZT FX</b> .ztfx.json</span>
+    </div>
+
+    <button class="drop-zone" id="presetDrop">
+      <strong>Drop a preset file</strong>
+      <span>After Effects animation preset, Alight Motion project XML, Blurrr JSON, or a ZT FX project</span>
+    </button>
+    <input id="presetFile" type="file" accept=".ffx,.xml,.json,.ztfx" hidden>
+
+    <div class="preset-link">
+      <label for="presetLink">Blurrr share link</label>
+      <div class="preset-link-row">
+        <input id="presetLink" type="url" placeholder="https://global.blurrrvideo.com/share/preset/…" autocomplete="off">
+        <button class="ghost-btn small" id="presetLinkGo">Read link</button>
+      </div>
+      <p class="hint">Blurrr sometimes blocks other sites from reading a share page. If the link fails, paste the preset JSON below.</p>
+    </div>
+
+    <details class="preset-paste" id="presetPasteWrap">
+      <summary>Paste preset JSON instead</summary>
+      <textarea id="presetPaste" rows="6" placeholder='{ "name": "Velocity Pop", "layers": [ … ], "effects": [ … ] }'></textarea>
+      <button class="ghost-btn small" id="presetPasteGo">Read pasted JSON</button>
+    </details>
+
+    <div class="folder-block" id="folderBlock">
+      <div class="folder-head"><h4>Preset folders</h4><button class="ghost-btn small" id="folderNew">New folder</button></div>
+      <div class="folder-list" id="folderList"></div>
+    </div>
+    <div class="preset-status" id="presetStatus" hidden></div>
+    <div class="preset-preview" id="presetPreview" hidden></div>
+    <div class="preset-actions" id="presetActions" hidden>
+      <button class="ghost-btn small" id="presetApplyGlobal" hidden>Add effects to layer</button>
+      <button class="ghost-btn small" id="presetApplyLayer" hidden>Add to current project</button>
+      <button class="solid-btn small" id="presetApplyNew" hidden>Import as new layers</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modalBackdrop" hidden></div>
+<div class="dialog" id="dialog" hidden role="dialog" aria-modal="true">
+  <h3 id="dialogTitle">Title</h3>
+  <p id="dialogText"></p>
+  <input id="dialogInput" type="text" hidden>
+  <div class="dialog-actions">
+    <button class="ghost-btn" id="dialogCancel">Cancel</button>
+    <button class="solid-btn" id="dialogOk">OK</button>
+  </div>
+</div>
+
+<script type="module" src="src/js/app.js"></script>
+</body>
+</html>
